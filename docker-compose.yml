@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports: ["3000:3000"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://tomato:tomato@db:5432/tomato
+      REDIS_URL: redis://redis:6379
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: tomato, POSTGRES_PASSWORD: tomato, POSTGRES_DB: tomato }
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "tomato"], interval: 3s, retries: 10 }
+  redis:
+    image: redis:7-alpine
